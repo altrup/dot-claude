@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Status line: model name, context window fill bar with token counts, 5-hour rate limit, and 7-day rate limit.
+# Status line: model name with effort level, context window fill bar with token counts, 5-hour rate limit, and 7-day rate limit.
 # Adapts to available terminal width by dropping sections when space is tight.
 #
 # Claude Code pipes fresh session state on every call via stdin (refreshInterval: 1).
@@ -16,7 +16,7 @@ input=$(timeout 0.3 cat 2>/dev/null)
 # IFS character so consecutive "||" correctly produces an empty field.
 IFS='|' read -r model_name used_pct used_tokens total_tokens five_pct week_pct five_reset week_reset \
   <<< "$(jq -r '[
-    (.model.display_name // ""),
+    ([.model.display_name, .effort.level] | map(select(.)) | join(" ")),
     (.context_window.used_percentage // ""),
     (.context_window.total_input_tokens // ""),
     (.context_window.context_window_size // ""),
