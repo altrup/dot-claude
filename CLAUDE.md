@@ -53,6 +53,8 @@ Skip TDD only when it clearly doesn't apply: throwaway scripts, exploration, UI/
 
 # Subagents
 - For subagents, pick the appropriate model for the task (e.g. Haiku for mechanical searches); don't default to the session model. Never use a model more expensive than the session model unless I explicitly ask. Cost order, most to least expensive: Fable > Opus > Sonnet > Haiku.
+- A subagent's branch has a name that says what it did: `agent/<slice>` (e.g. `agent/loading-screen`). Have the agent rename its worktree branch as its first step, and write the merge message as `Merge agent/<slice>: <what it did>`. A generated name such as `worktree-agent-<id>` must never reach the history.
+- Before launching subagents, state how many, on which model, and at which effort.
 
 # Ponytail
 - Always load the ponytail skill (`ponytail:ponytail`) before writing code.
