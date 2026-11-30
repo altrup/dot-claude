@@ -3,6 +3,7 @@
 - For requested changes, builds, and fixes: make in-scope changes and run relevant non-destructive validation.
 - Require confirmation for external writes, destructive actions, credential/permission changes, or material scope expansion.
 - Before starting implementation, state what you're about to do and get my explicit go-ahead in the current conversation. A prior request describes intent; it is not the go-ahead. Trivial edits I've spelled out exactly are exempt.
+- When I ask a question, pause the work, answer it, and end the turn. Do not resume until I tell you to. If the message also contains an instruction, answer only; do not start the instruction until I tell you to continue. A question is not a change request: "why did you do X?" does not mean "undo X".
 
 # Communication
 - Output in ASD-STE100 (Simplified Technical English) format.
