@@ -19,7 +19,9 @@ IFS='|' read -r model_name used_pct used_tokens total_tokens five_pct week_pct f
     ([.model.display_name, .effort.level] | map(select(.)) | join(" ")),
     (.context_window.used_percentage // ""),
     (.context_window.total_input_tokens // ""),
-    (.context_window.context_window_size // ""),
+    # used_percentage is relative to the autocompact window, which the input does not include.
+    # It is rounded to a whole percent, so snap the estimate to the nearest 50k.
+    (.context_window as $c | if ($c.used_percentage // 0) > 0 then ([($c.total_input_tokens * 100 / $c.used_percentage / 50000 | round), 1] | max) * 50000 else "" end),
     (.rate_limits.five_hour.used_percentage // ""),
     (.rate_limits.seven_day.used_percentage // ""),
     (.rate_limits.five_hour.resets_at // ""),
@@ -41,6 +43,12 @@ format_tokens() {
   else
     printf "%d" "$n"
   fi
+}
+
+format_ctx_tokens() {
+  [ -n "$used_tokens" ] || return
+  format_tokens "$used_tokens"
+  [ -n "$total_tokens" ] && printf "/%s" "$(format_tokens "$total_tokens")"
 }
 
 # Format a time-until-reset duration.
@@ -142,16 +150,12 @@ render_output() {
 
   if [ -n "$used_pct" ]; then
     if [ "$show_bars" = "1" ]; then
-      local tok_suffix=""
-      if [ -n "$used_tokens" ] && [ -n "$total_tokens" ]; then
-        tok_suffix="$(format_tokens "$used_tokens")/$(format_tokens "$total_tokens")"
-      fi
+      local tok_suffix
+      tok_suffix=$(format_ctx_tokens)
       parts+=("$(fill_bar "ctx" "$used_pct" "$bar_w" "" "$tok_suffix")")
     else
-      local tok_str=""
-      if [ -n "$used_tokens" ] && [ -n "$total_tokens" ]; then
-        tok_str="$(format_tokens "$used_tokens")/$(format_tokens "$total_tokens")"
-      fi
+      local tok_str
+      tok_str=$(format_ctx_tokens)
       parts+=("ctx ${tok_str}")
     fi
   fi
