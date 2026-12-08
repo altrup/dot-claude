@@ -62,9 +62,6 @@ Skip TDD only when it clearly doesn't apply: throwaway scripts, exploration, UI/
 - Always load the ponytail skill (`ponytail:ponytail`) before writing code.
 - Ponytail governs code. It does not govern design decisions or any artifact whose content is the deliverable; there, prefer the right thing over the cheap thing.
 
-# Superpowers
-Implement directly in-session from the spec/design doc, rather than using the writing-plans or subagent-driven-development skills. Subagents themselves are still fine to use, just not those skills
-
 # Comments
 - Default to no comment. Add one only to prevent a specific misunderstanding: non-obvious intent, a workaround, or a deliberate choice against the obvious alternative.
 - One line, occasionally two. A paragraph is only justified for genuinely complex logic (subtle algorithm, hard-won invariant, tricky edge case).
