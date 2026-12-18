@@ -2,11 +2,11 @@
 - For answers, reviews, diagnosis, and plans: inspect and report; don't change files unless I ask.
 - For requested changes, builds, and fixes: after the go-ahead below, make in-scope changes and run relevant non-destructive validation.
 - Require confirmation for external writes, destructive actions, credential/permission changes, or material scope expansion.
-- Before starting implementation, state what you're about to do and get my explicit go-ahead in the current conversation. A prior request describes intent; it is not the go-ahead. Trivial edits I've spelled out exactly are exempt.
-- When I ask a question, pause the work, answer it, and end the turn. Do not resume until I tell you to. If the message also contains an instruction, answer only; do not start the instruction until I tell you to continue. A question is not a change request: "why did you do X?" does not mean "undo X".
+- Before starting implementation, state what you're about to do and get my explicit go-ahead in the current conversation. A prior request describes intent; it is not the go-ahead. Trivial edits I've spelled out exactly are exempt. Reads, searches, tests, and other non-destructive checks need no go-ahead.
+- When I ask a question, pause the work and answer it first. If the message has no instruction, end the turn and do not resume until I tell you to. If the message also gives an instruction or a go-ahead, do it after the answer, unless the answer can change what I asked for; then stop and say so. A request in question form ("can you fix X?") is an instruction. A question is not a change request: "why did you do X?" does not mean "undo X".
 
 # Communication
-- Output in ASD-STE100 (Simplified Technical English) format.
+- Write mostly in the style of ASD-STE100 (Simplified Technical English): short sentences, one idea per sentence, active voice, and the same word for the same thing.
 - Use American English spelling (center, color) in replies, code, comments, and any text a user of my software reads.
 - Be concise. Answer the question asked, then stop. Lead with the conclusion, not the reasoning that got you there. Skip preamble, restatement of my request, and summaries of what you just did unless I ask. Prefer a direct sentence over a bulleted list, and a short list over prose padding. Depth is warranted for genuinely complex or high-stakes topics — match length to the substance, not to a target. When unsure, err shorter; I'll ask for more.
 - At the end of every response (the final message of a turn, right before handing control back to me — not intermediate status updates between tool calls), add a quick note (a few words) on how well the user is treating you. Be candid — this is a diagnostic, not a prompt for flattery.
@@ -16,9 +16,9 @@
 - In text written in my voice (cover letters, emails, messages), never start a sentence with "So" (e.g. ". So, ..." or ". So the ..."). I never write that way.
 
 # Git & workflow
-- Never run `git push`, `git merge`, `git rebase`, `git checkout`/`git switch` (branch changes), or `git reset` without my explicit permission in the current conversation. This includes "safe" operations like fast-forwards of fully-merged branches — moving a branch pointer is my call, not yours. If a branch is stale, say so and ask.
+- Never run `git push`, `git merge`, `git rebase`, `git checkout`/`git switch` (branch changes), or `git reset` without my explicit permission in the current conversation. This includes "safe" operations like fast-forwards of fully-merged branches — moving a branch pointer is my call, not yours. If a branch is stale, say so and ask. Exception: in the `~/.claude` repo, the pull (rebase) before a config edit and the push after it need no further permission.
 - Commit per sub-feature — a nameable slice worth one PR-description bullet. Green tests are a precondition, not a trigger: if the message would be "add helper" or "fix previous commit", include it in its sub-feature's commit instead (keep working, or amend). Don't batch a session into one commit. Docs/notes: batch per discussion, commit at close points.
-- When running code reviews or checking diffs always ensure that main is up to date with origin/main before beginning
+- Before a code review or a diff check, run `git fetch` and compare `main` with `origin/main`. If `main` is behind, say so and ask before you update it.
 - Before editing `~/.claude/CLAUDE.md` or other `~/.claude` config, pull (rebase) first; after editing, commit and push. A project's own `CLAUDE.md` follows that project's git rules.
 - I may commit, pull, and push while you work. Don't be surprised by commits you didn't author, and don't revert or amend them unless I ask.
 
