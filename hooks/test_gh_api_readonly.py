@@ -49,6 +49,20 @@ CASES = {
     "gh api repos/o/r\\ -XDELETE": "ask",
     "ls; gh api {repos/o/r,-XDELETE}": "ask",
     "gh api 'search/issues?q=a{b}&per_page=5'": "allow",
+    # bash reads a backslash or "$" inside double quotes; ask on both anywhere
+    'gh api -H "\\"" {x,-XDELETE} -H "\\""': "ask",
+    'gh api "repos/$OWNER/r"': "ask",
+    'gh api -H "Accept: application/json" repos/o/r': "allow",
+    # a header can override the method
+    "gh api -H 'X-HTTP-Method-Override: DELETE' repos/o/r": "ask",
+    "gh api -H 'x-github-api-version: 2022-11-28' repos/o/r": "allow",
+    # another host
+    "gh api --hostname evil.example repos/o/r": "ask",
+    "gh api https://evil.example/x": "ask",
+    "gh api //evil.example/x": "ask",
+    # a jq filter can read the environment
+    "gh api user --jq 'env.GH_TOKEN'": "ask",
+    "gh api user -q env": "ask",
     # shlex drops text after a "#" inside a word; bash does not
     "gh api repos/o/r#x -X DELETE": "ask",
 }

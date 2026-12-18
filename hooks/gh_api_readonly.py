@@ -9,11 +9,12 @@ import shlex
 import sys
 
 OPERATOR_CHARS = set("();<>|&")
-QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
-UNQUOTED_SAFE = re.compile(r"[A-Za-z0-9 ._/:=,@%+\-();<>|&]*")
+SINGLE_QUOTED = re.compile(r"'[^']*'")
+SAFE_CHARS = re.compile(r"[A-Za-z0-9 ._/:=,@%+\-();<>|&\"]*")
+SAFE_HEADERS = {"accept", "x-github-api-version"}
 LONG_FLAGS_WITH_VALUE = {
     "--method", "--field", "--raw-field", "--header", "--jq",
-    "--template", "--preview", "--hostname", "--cache",
+    "--template", "--preview", "--cache",
 }
 LONG_FLAGS_BOOL = {"--include", "--paginate", "--silent", "--slurp", "--verbose"}
 SHORT_FLAGS_WITH_VALUE = "XfFHqtp"
@@ -29,9 +30,6 @@ def api_args(tokens: list[str]) -> list[str] | None:
 
 def is_read(args: list[str]) -> bool:
     """Parse the flags as gh does. An unknown flag, or a value that looks like a flag, is not a read."""
-    # ponytail: any "$" asks, so a GraphQL query with variables asks too; parse the query if that gets noisy
-    if any("$" in a for a in args):
-        return False
     method, fields, positionals = "", False, []
     it = iter(args)
     for tok in it:
@@ -58,11 +56,17 @@ def is_read(args: list[str]) -> bool:
             continue
         if value.startswith("-"):
             return False
+        # a header can override the method; a jq filter can read the environment
+        if flag in ("--header", "H") and value.partition(":")[0].strip().lower() not in SAFE_HEADERS:
+            return False
+        if flag in ("--jq", "q") and re.search(r"\benv\b", value):
+            return False
         if flag in ("--method", "X"):
             method = value
         elif flag in ("--field", "--raw-field", "f", "F"):
             fields = True
-    if len(positionals) != 1:
+    # one endpoint, and no URL that names another host
+    if len(positionals) != 1 or "://" in positionals[0] or positionals[0].startswith("//"):
         return False
     method = method.upper()
     if positionals[0] == "graphql":
@@ -75,10 +79,11 @@ def decide(command: str) -> str | None:
     if not re.search(r"\bgh\b.*\bapi\b", command, re.S):
         return None
     # "#": shlex drops the text after it, also inside a word, where bash keeps it
-    if any(s in command for s in ("$(", "`", "<(", "\n", "#")):
+    # ponytail: any "$" asks, so a GraphQL query with variables asks too; parse the query if that gets noisy
+    if any(s in command for s in ("$", "`", "<(", "\n", "#", "\\")):
         return "ask"
-    # bash expands braces, globs, "~" and backslashes outside quotes; this parser does not
-    if not UNQUOTED_SAFE.fullmatch(QUOTED.sub("", command)):
+    # bash expands braces, globs and "~" outside single quotes; this parser does not
+    if not SAFE_CHARS.fullmatch(SINGLE_QUOTED.sub("", command)):
         return "ask"
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
