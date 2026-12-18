@@ -57,7 +57,6 @@
       "Bash(gh repo rename:*)",
       "Bash(gh repo archive:*)",
       "Bash(gh release:*)",
-      "Bash(gh api:*)",
       "Bash(gh workflow run:*)",
       "Bash(gh workflow enable:*)",
       "Bash(gh workflow disable:*)",
@@ -70,9 +69,19 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "fable",
   "hooks": {
-    "PreToolUse": []
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/gh_api_readonly.py"
+          }
+        ]
+      }
+    ]
   },
   "statusLine": {
     "type": "command",
