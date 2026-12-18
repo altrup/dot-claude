@@ -9,6 +9,8 @@ import shlex
 import sys
 
 OPERATOR_CHARS = set("();<>|&")
+QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+UNQUOTED_SAFE = re.compile(r"[A-Za-z0-9 ._/:=,@%+\-();<>|&]*")
 LONG_FLAGS_WITH_VALUE = {
     "--method", "--field", "--raw-field", "--header", "--jq",
     "--template", "--preview", "--hostname", "--cache",
@@ -74,6 +76,9 @@ def decide(command: str) -> str | None:
         return None
     # "#": shlex drops the text after it, also inside a word, where bash keeps it
     if any(s in command for s in ("$(", "`", "<(", "\n", "#")):
+        return "ask"
+    # bash expands braces, globs, "~" and backslashes outside quotes; this parser does not
+    if not UNQUOTED_SAFE.fullmatch(QUOTED.sub("", command)):
         return "ask"
     try:
         lexer = shlex.shlex(command, posix=True, punctuation_chars=True)

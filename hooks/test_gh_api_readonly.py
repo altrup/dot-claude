@@ -41,6 +41,14 @@ CASES = {
     'bash -c "gh api -X DELETE repos/o/r"': "ask",
     "echo $(gh api -X DELETE repos/o/r)": "ask",
     "gh api 'repos/o/r": "ask",
+    # bash expands braces and globs outside quotes; shlex does not
+    "gh api {repos/o/r,-XDELETE}": "ask",
+    "gh api repos/o/r ?XDELETE": "ask",
+    "gh api repos/o/r -[X]DELETE": "ask",
+    "gh api ~/x": "ask",
+    "gh api repos/o/r\\ -XDELETE": "ask",
+    "ls; gh api {repos/o/r,-XDELETE}": "ask",
+    "gh api 'search/issues?q=a{b}&per_page=5'": "allow",
     # shlex drops text after a "#" inside a word; bash does not
     "gh api repos/o/r#x -X DELETE": "ask",
 }
