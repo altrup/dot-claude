@@ -82,6 +82,9 @@ def decide(command: str) -> str | None:
     # ponytail: any "$" asks, so a GraphQL query with variables asks too; parse the query if that gets noisy
     if any(s in command for s in ("$", "`", "<(", "\n", "#", "\\")):
         return "ask"
+    # with both quote kinds, the pattern below cannot tell which quote is inside the other
+    if "'" in command and '"' in command:
+        return "ask"
     # bash expands braces, globs and "~" outside single quotes; this parser does not
     if not SAFE_CHARS.fullmatch(SINGLE_QUOTED.sub("", command)):
         return "ask"

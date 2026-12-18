@@ -53,6 +53,8 @@ CASES = {
     'gh api -H "\\"" {x,-XDELETE} -H "\\""': "ask",
     'gh api "repos/$OWNER/r"': "ask",
     'gh api -H "Accept: application/json" repos/o/r': "allow",
+    # an apostrophe inside double quotes must not start a single-quoted span
+    "gh api -H \"Accept: '\" {x,-XDELETE} -H \"Accept: '\"": "ask",
     # a header can override the method
     "gh api -H 'X-HTTP-Method-Override: DELETE' repos/o/r": "ask",
     "gh api -H 'x-github-api-version: 2022-11-28' repos/o/r": "allow",
