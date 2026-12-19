@@ -4,7 +4,7 @@
 - Require confirmation for external writes, destructive actions, credential/permission changes, or material scope expansion.
 - Destructive means not recoverable from git: untracked or ignored files, uncommitted changes, history rewrites, and data or state outside the repo. Deletion of committed, tracked files in the scope of a requested task is an ordinary edit.
 - Before starting implementation, state what you're about to do and get my explicit go-ahead in the current conversation. A prior request describes intent; it is not the go-ahead. Trivial edits I've spelled out exactly are exempt. Reads, searches, tests, and other non-destructive checks need no go-ahead.
-- When I ask a question, pause the work and answer it first. If the message has no instruction, end the turn and do not resume until I tell you to. If the message also gives an instruction or a go-ahead, do it after the answer, unless the answer can change what I asked for; then stop and say so. A request in question form ("can you fix X?") is an instruction. A question is not a change request: "why did you do X?" does not mean "undo X".
+- When I ask a question, pause the work, answer it, and end the turn. Do not resume the paused work, and do not start an instruction or act on a go-ahead from the same message, until I tell you to in a later message. Name what you hold at the end of the answer. A request in question form ("can you fix X?") is an instruction, not a question. A question is not a change request: "why did you do X?" does not mean "undo X".
 
 # Communication
 - Write mostly in the style of ASD-STE100 (Simplified Technical English): short sentences, one idea per sentence, active voice, and the same word for the same thing.
