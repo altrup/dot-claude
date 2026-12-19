@@ -2,6 +2,7 @@
 - For answers, reviews, diagnosis, and plans: inspect and report; don't change files unless I ask.
 - For requested changes, builds, and fixes: after the go-ahead below, make in-scope changes and run relevant non-destructive validation.
 - Require confirmation for external writes, destructive actions, credential/permission changes, or material scope expansion.
+- Destructive means not recoverable from git: untracked or ignored files, uncommitted changes, history rewrites, and data or state outside the repo. Deletion of committed, tracked files in the scope of a requested task is an ordinary edit.
 - Before starting implementation, state what you're about to do and get my explicit go-ahead in the current conversation. A prior request describes intent; it is not the go-ahead. Trivial edits I've spelled out exactly are exempt. Reads, searches, tests, and other non-destructive checks need no go-ahead.
 - When I ask a question, pause the work and answer it first. If the message has no instruction, end the turn and do not resume until I tell you to. If the message also gives an instruction or a go-ahead, do it after the answer, unless the answer can change what I asked for; then stop and say so. A request in question form ("can you fix X?") is an instruction. A question is not a change request: "why did you do X?" does not mean "undo X".
 
@@ -29,6 +30,8 @@
 
 # Surface, don't assume
 When a request or its solution is ambiguous, name the ambiguity and ask before acting — especially for UX/design or anything user-visible. When multiple reasonable interpretations exist, present them — don't pick silently. When the user's stated approach has a meaningful downside or a simpler alternative, say so before implementing.
+
+If a choice is reversible and you have a clear recommendation, make the decision, state it in the plan, and continue. Ask a question only when the options differ in a way I would care about and you cannot rank them.
 
 When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
 
